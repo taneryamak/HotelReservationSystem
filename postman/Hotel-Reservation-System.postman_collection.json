@@ -1,0 +1,786 @@
+{
+	"info": {
+		"_postman_id": "hotel-reservation-system",
+		"name": "Hotel Reservation System",
+		"description": "Comprehensive API collection for Hotel Reservation System microservices",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{jwt_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080/api",
+			"type": "string",
+			"description": "API Gateway Base URL - All requests go through the gateway"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string",
+			"description": "JWT Token obtained from login"
+		},
+		{
+			"key": "hotel_id",
+			"value": "1",
+			"type": "string",
+			"description": "Hotel ID for testing"
+		},
+		{
+			"key": "room_id",
+			"value": "1",
+			"type": "string",
+			"description": "Room ID for testing"
+		},
+		{
+			"key": "reservation_id",
+			"value": "1",
+			"type": "string",
+			"description": "Reservation ID for testing"
+		}
+	],
+	"item": [
+		{
+			"name": "Gateway Health Check",
+			"item": [
+				{
+					"name": "Gateway Health",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/actuator/health",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"actuator",
+								"health"
+							]
+						},
+						"description": "Check API Gateway health status"
+					}
+				},
+				{
+					"name": "Eureka Dashboard",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/eureka/web",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"eureka",
+								"web"
+							]
+						},
+						"description": "Access Eureka Dashboard through Gateway"
+					}
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.token) {",
+									"        pm.collectionVariables.set('jwt_token', response.data.token);",
+									"        console.log('JWT Token saved:', response.data.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"email\": \"test@example.com\",\n    \"password\": \"password123\",\n    \"firstName\": \"Test\",\n    \"lastName\": \"User\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register new user through API Gateway. Route: /api/auth/register -> auth-service/auth/register"
+					}
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.token) {",
+									"        pm.collectionVariables.set('jwt_token', response.data.token);",
+									"        console.log('JWT Token saved:', response.data.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login user through API Gateway. Route: /api/auth/login -> auth-service/auth/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "Hotels",
+			"item": [
+				{
+					"name": "Create Hotel",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.id) {",
+									"        pm.collectionVariables.set('hotel_id', response.data.id);",
+									"        console.log('Hotel ID saved:', response.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Grand Hotel Istanbul\",\n    \"address\": \"Sultanahmet, İstanbul, Türkiye\",\n    \"starRating\": 5,\n    \"description\": \"Tarihi yarımadada lüks konaklama\",\n    \"phoneNumber\": \"+90 212 123 4567\",\n    \"email\": \"info@grandhotel.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/hotels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels"
+							]
+						},
+						"description": "Create hotel through API Gateway with JWT authentication. Route: /api/hotels -> hotel-service/hotels (Protected)"
+					}
+				},
+				{
+					"name": "Get All Hotels",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels?page=0&size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get all hotels through API Gateway (Public access). Route: /api/hotels -> hotel-service/hotels"
+					}
+				},
+				{
+					"name": "Get Hotel by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels/{{hotel_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"{{hotel_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Hotel",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Grand Hotel Istanbul - Updated\",\n    \"address\": \"Sultanahmet, İstanbul, Türkiye\",\n    \"starRating\": 5,\n    \"description\": \"Tarihi yarımadada lüks konaklama - Yenilenmiş\",\n    \"phoneNumber\": \"+90 212 123 4567\",\n    \"email\": \"info@grandhotel.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/hotels/{{hotel_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"{{hotel_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Search Hotels",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels/search?name=Grand",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"search"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "Grand"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Rooms",
+			"item": [
+				{
+					"name": "Create Room",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.id) {",
+									"        pm.collectionVariables.set('room_id', response.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"hotelId\": {{hotel_id}},\n    \"roomNumber\": \"101\",\n    \"roomType\": \"DELUXE\",\n    \"capacity\": 2,\n    \"pricePerNight\": 500.00,\n    \"description\": \"Deniz manzaralı deluxe oda\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/hotels/rooms",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"rooms"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Room by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels/rooms/{{room_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"rooms",
+								"{{room_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Hotel Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels/rooms/hotel/{{hotel_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"rooms",
+								"hotel",
+								"{{hotel_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Available Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels/rooms/hotel/{{hotel_id}}/available",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"rooms",
+								"hotel",
+								"{{hotel_id}}",
+								"available"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Reservations",
+			"item": [
+				{
+					"name": "Create Reservation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.id) {",
+									"        pm.collectionVariables.set('reservation_id', response.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"hotelId\": {{hotel_id}},\n    \"roomId\": {{room_id}},\n    \"guestName\": \"John Doe\",\n    \"guestEmail\": \"john.doe@example.com\",\n    \"guestPhone\": \"+90 555 123 4567\",\n    \"checkInDate\": \"2024-03-15\",\n    \"checkOutDate\": \"2024-03-18\",\n    \"specialRequests\": \"Geç check-in lütfen\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/reservations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reservations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get User Reservations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservations?page=0&size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reservations"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Reservation by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservations/{{reservation_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reservations",
+								"{{reservation_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Reservation",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservations/{{reservation_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reservations",
+								"{{reservation_id}}",
+								"cancel"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Health Checks",
+			"item": [
+				{
+					"name": "Auth Service Health",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"health"
+							]
+						}
+					}
+				},
+				{
+					"name": "Hotel Service Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"health"
+							]
+						}
+					}
+				},
+				{
+					"name": "Reservation Service Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservations/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reservations",
+								"health"
+							]
+						}
+					}
+				},
+				{
+					"name": "Notification Service Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/notifications/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notifications",
+								"health"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "API Gateway Routing Tests",
+			"item": [
+				{
+					"name": "Test Auth Service Routing",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"health"
+							]
+						},
+						"description": "Test routing to Auth Service through Gateway: /api/auth/* -> auth-service/*"
+					}
+				},
+				{
+					"name": "Test Hotel Service Routing (Public)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/hotels/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels",
+								"health"
+							]
+						},
+						"description": "Test public routing to Hotel Service: /api/hotels/health -> hotel-service/hotels/health"
+					}
+				},
+				{
+					"name": "Test Hotel Service Routing (Protected)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Test Hotel\",\n    \"address\": \"Test Address\",\n    \"starRating\": 4\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/hotels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels"
+							]
+						},
+						"description": "Test protected routing to Hotel Service with JWT: /api/hotels -> hotel-service/hotels (requires JWT)"
+					}
+				},
+				{
+					"name": "Test Reservation Service Routing",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reservations"
+							]
+						},
+						"description": "Test routing to Reservation Service with JWT: /api/reservations -> reservation-service/reservations"
+					}
+				},
+				{
+					"name": "Test Notification Service Routing",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/notifications/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notifications",
+								"health"
+							]
+						},
+						"description": "Test routing to Notification Service: /api/notifications/health -> notification-service/notifications/health"
+					}
+				},
+				{
+					"name": "Test JWT Authentication Filter",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid-token"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/hotels",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"hotels"
+							]
+						},
+						"description": "Test JWT Authentication Filter with invalid token - should return 401"
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "hotel_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "room_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "reservation_id",
+			"value": "1",
+			"type": "string"
+		}
+	]
+}

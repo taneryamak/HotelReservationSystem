@@ -1,0 +1,132 @@
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+  server:
+    port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Auth Service Routes (No Authentication Required)
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+            
+
+            
+        # Hotel Service Routes (Authentication Required)
+        - id: hotel-service-public
+          uri: lb://hotel-service
+          predicates:
+            - Path=/api/hotels/search,/api/hotels/{id},/api/hotels,/api/hotels/health
+            - Method=GET
+          filters:
+            - StripPrefix=1
+
+        - id: hotel-service-rooms
+          uri: lb://hotel-service
+          predicates:
+            - Path=/api/hotels/rooms/**
+          filters:
+            - StripPrefix=2
+            - name: JwtAuthenticationFilter
+
+        - id: hotel-service-protected
+          uri: lb://hotel-service
+          predicates:
+            - Path=/api/hotels/**,/api/rooms/**
+          filters:
+            - StripPrefix=1
+            - name: JwtAuthenticationFilter
+            
+        # Reservation Service Routes (Authentication Required)
+        - id: reservation-service
+          uri: lb://reservation-service
+          predicates:
+            - Path=/api/reservations/**
+          filters:
+            - StripPrefix=1
+            - name: JwtAuthenticationFilter
+            
+        # Notification Service Routes (Authentication Required)
+        - id: notification-service-health
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/health
+          filters:
+            - StripPrefix=1
+            
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - StripPrefix=1
+            - name: JwtAuthenticationFilter
+            
+        # Eureka Dashboard (Optional)
+        - id: eureka-web
+          uri: http://eureka-server:8761
+          predicates:
+            - Path=/eureka/web
+          filters:
+            - SetPath=/
+
+        # Eureka Static Resources
+        - id: eureka-resources
+          uri: http://eureka-server:8761
+          predicates:
+            - Path=/eureka/**
+            
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            
+  redis:
+    host: redis
+    port: 6379
+    timeout: 2000ms
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: myVerySecureSecretKeyForJWTTokenGeneration123456789
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web.reactive: DEBUG
+    com.oteller.apigateway: DEBUG

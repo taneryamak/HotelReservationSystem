@@ -1,0 +1,20 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: notification-service-test-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.type.mapping: reservationEvent:com.oteller.common.event.ReservationEvent
+        spring.json.trusted.packages: "com.oteller.common.event"
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual_immediate
+
+logging:
+  level:
+    com.oteller.notificationservice: DEBUG
+    org.springframework.kafka: DEBUG
+    org.apache.kafka: WARN
